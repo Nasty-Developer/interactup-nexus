@@ -1,0 +1,56 @@
+export const immersion = {
+  eyebrow: "Institutional experiential learning · New Delhi",
+  title: "Where academic theory meets real-world execution.",
+  lede: "InteractUp partners with universities and colleges to deliver customisable, multi-day immersion programmes in New Delhi: live market challenges, strategic mind games and structured behavioural observation.",
+  facts: [
+    { label: "Duration", value: "2–7 days" },
+    { label: "Cohort", value: "20+ students" },
+    { label: "Location", value: "New Delhi" },
+    { label: "Starting from", value: "₹3,000 / student / day" },
+  ],
+  cycle: [
+    { n: "01", title: "Applied simulation", body: "Students navigate ambiguous briefs, live markets and constrained resources." },
+    { n: "02", title: "Facilitated debrief", body: "External trainers dissect decision-making, biases and team dynamics after each round." },
+    { n: "03", title: "360° observation", body: "Continuous tracking of leadership, composure and analytical clarity beyond grades." },
+    { n: "04", title: "Faculty insights", body: "Partner institutions receive a qualitative cohort summary of strengths and growth areas." },
+  ],
+  competencies: [
+    "Leadership & decision-making", "Teamwork & collaboration", "Critical thinking & logic",
+    "Communication & negotiation", "Creativity & innovation", "Adaptability & composure",
+    "Entrepreneurial initiative", "Analytical & data reasoning", "Digital & technical fluency",
+    "Ethical judgement", "Executive stage presence", "Crisis & resource management",
+  ],
+  arenas: [
+    { title: "Personality & leadership workshops", body: "Expert-led sessions on personality development, youth empowerment, soft skills and personal effectiveness." },
+    { title: "AdMack", body: "Transform an unexpected product brief into a persuasive, high-impact advertising campaign." },
+    { title: "Business pitch", body: "Convert a raw concept into a structured, defensible business pitch under time constraints." },
+    { title: "The Spotlight Arena & Creative Showdown", body: "Spontaneous public speaking on stage alongside unconventional team execution challenges." },
+  ],
+  marketChallenge: [
+    "Entrepreneurial opportunity spotting", "Quantitative pricing & margins", "Live stakeholder negotiation",
+    "Resource & capital optimisation", "Customer & market discovery", "Digital & pitch analytics",
+  ],
+  games: [
+    { title: "The Sealed Brief", cat: "strategy", focus: "Information-based strategy", desc: "Teams decode incomplete briefs under shifting constraints to formulate a coherent, defensible strategy." },
+    { title: "Blind Commander", cat: "leadership", focus: "Communication & coordination", desc: "Tests clarity, trust and precision when instructions must flow without direct visual contact." },
+    { title: "Survival Simulation", cat: "strategy", focus: "Resource management", desc: "Forces rapid prioritisation of scarce assets when every allocation carries an immediate trade-off." },
+    { title: "Build Under Pressure", cat: "technical", focus: "Creative & technical execution", desc: "Combines rapid ideation with hands-on prototyping against a ticking clock." },
+    { title: "The Great Negotiation", cat: "leadership", focus: "Strategic decision-making", desc: "Multi-party negotiation where teams balance competition, alliances and InteractUp Credits." },
+    { title: "The Final Code", cat: "strategy", focus: "Observation & logic", desc: "A high-stakes analytical puzzle requiring sharp observation, pattern recognition and teamwork." },
+    { title: "The Market Pulse", cat: "technical", focus: "Quantitative & pricing", desc: "A data-driven market simulation testing unit economics, demand forecasting and margin strategy." },
+    { title: "Digital & Tech Sprint", cat: "technical", focus: "Applied technical thinking", desc: "Teams architect a rapid digital workflow or AI-assisted solution for a real urban challenge." },
+    { title: "Crisis Room Simulation", cat: "leadership", focus: "Crisis leadership", desc: "Simulated PR, operational and stakeholder emergencies requiring calm, decisive action." },
+    { title: "Boardroom Ethics Dilemma", cat: "leadership", focus: "Ethical judgement", desc: "Evaluates principled decision-making when commercial incentives clash with stakeholder trust." },
+  ],
+  coverage: [
+    "Student accommodation arrangements", "Meals throughout the programme", "Structured immersion & market challenges",
+    "Expert-led workshops & facilitators", "Behavioural tracking & InteractUp Credits", "Curated mind games & technical sprints",
+    "Guided Delhi sightseeing itinerary", "On-ground coordination & all materials",
+  ],
+  outcomes: [
+    "Stronger confidence & public communication", "Practical teamwork & leadership", "Sharper analytical decision-making",
+    "Adaptability in unfamiliar environments", "Entrepreneurial & quantitative thinking", "Clear awareness of personal strengths",
+    "Cross-campus & metropolitan exposure", "Access to future summits & arenas",
+  ],
+  rate: 3000,
+} as const;
