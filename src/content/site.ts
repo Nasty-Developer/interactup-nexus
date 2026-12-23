@@ -65,7 +65,7 @@ export const navigation: NavGroup[] = [
       { label: "Team login", href: "/community/team", note: "Official member portal" },
     ],
   },
-  { label: "Partnerships", href: "/partnerships" },
+  { label: "Partner with us", href: "/partnerships" },
   { label: "Impact", href: "/impact" },
 ];
 

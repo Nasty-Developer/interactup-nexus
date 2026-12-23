@@ -4,6 +4,15 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, RotateCcw } from "lucide-react";
 import { categories, initiatives, type CategoryKey, type Initiative } from "@/content/initiatives";
+import { saveGoal, type GoalKey } from "@/lib/goal";
+
+const goalFromPriority: Record<string, GoalKey> = {
+  speaking: "speak-confidently",
+  branding: "career-brand",
+  wellness: "wellbeing",
+  casing: "career-brand",
+  pitching: "build-startup",
+};
 
 const profiles = [
   { key: "student", label: "College or university student", cats: ["speaking", "network"] as CategoryKey[] },
@@ -86,6 +95,8 @@ export function CircleMatcher() {
   const choose = (key: "profile" | "priority" | "commitment", value: string) => {
     const next = { ...answers, [key]: value };
     setAnswers(next);
+    // Remember the goal so the speak booth and the roadmap do not ask again.
+    if (key === "priority" && goalFromPriority[value]) saveGoal(goalFromPriority[value]);
     if (step === 2) setDone(true);
     else setStep(step + 1);
   };
@@ -151,7 +162,21 @@ export function CircleMatcher() {
             every published programme in your browser. Nothing is sent anywhere, and no peer matching
             happens here. InteractUp&apos;s team reviews applications directly.
           </p>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-6 rounded-[14px] border border-line bg-deep p-5">
+            <p className="eyebrow mb-2">Your next step</p>
+            <p className="text-[0.9rem] leading-relaxed text-soft">
+              {results[0].initiative.name} is the closest fit
+              {results[0].reasons[0] ? ` because ${results[0].reasons[0].toLowerCase()}` : ""}. If you want to test
+              yourself first, the 30-second booth tells you the one thing to fix before you apply.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Link href="/experience/speak" className="btn btn-sm btn-solid">Open the speak booth</Link>
+              <Link href={`/initiatives/${results[0].initiative.slug}`} className="btn btn-sm">Read the programme</Link>
+              <Link href="/roadmap" className="link-line self-center text-[0.8rem]">Seven-day plan <ArrowUpRight size={13} /></Link>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/initiatives" className="btn btn-sm">See every programme</Link>
             <Link href="/portal" className="link-line self-center text-[0.8rem]">Every application link <ArrowUpRight size={13} /></Link>
           </div>

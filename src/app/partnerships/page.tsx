@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, Building2, Briefcase, GraduationCap, Rocket, ShieldCheck } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
 import { SectionHead } from "@/components/section-head";
+import { CopyMessage } from "@/components/copy-message";
 import { partnerMessages, site } from "@/content/site";
 import { nationalReach } from "@/content/campuses";
 
@@ -30,6 +31,7 @@ const audiences = [
     ],
     cta: "Open a college enquiry",
     href: wa(partnerMessages.campus),
+    message: partnerMessages.campus,
     secondary: { label: "See the immersion programme", href: "/programmes/immersion" },
   },
   {
@@ -46,6 +48,7 @@ const audiences = [
     ],
     cta: "Open a brand enquiry",
     href: wa(partnerMessages.brand),
+    message: partnerMessages.brand,
     secondary: { label: "See live project tracks", href: "/initiatives/live-projects" },
   },
   {
@@ -62,6 +65,7 @@ const audiences = [
     ],
     cta: "Discuss a live project",
     href: wa(partnerMessages.liveProject),
+    message: partnerMessages.liveProject,
     secondary: { label: "Read the project tracks", href: "/initiatives/live-projects" },
   },
 ] as const;
@@ -112,6 +116,7 @@ export default function PartnershipsPage() {
             return (
               <article
                 key={a.key}
+                id={a.key === "college" ? "colleges" : a.key === "brand" ? "brands" : "field-teams"}
                 data-reveal
                 style={{ ["--d" as string]: `${i * 90}ms` }}
                 className="flex flex-col rounded-[16px] border border-line bg-raised p-6 md:p-7"
@@ -138,6 +143,9 @@ export default function PartnershipsPage() {
                   <Link href={a.secondary.href} className="link-line self-center text-[0.78rem]">
                     {a.secondary.label}
                   </Link>
+                  <div className="mt-1 border-t border-line pt-3">
+                    <CopyMessage message={a.message} label="Copy enquiry" showText={false} />
+                  </div>
                 </div>
               </article>
             );

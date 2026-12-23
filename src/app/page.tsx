@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Mic, Sparkles } from "lucide-react";
 import { Constellation } from "@/components/constellation";
+import { GoalPicker } from "@/components/goal-picker";
 import { Manifesto } from "@/components/manifesto";
 import { SectionHead } from "@/components/section-head";
 import { InitiativeTicket } from "@/components/initiative-ticket";
@@ -79,9 +80,8 @@ export default function HomePage() {
             </h1>
 
             <p className="lede rise mt-7 max-w-[46ch]" style={{ ["--d" as string]: "260ms" }}>
-              But you have to start to be great. InteractUp is a student-led ecosystem for people who
-              want to speak without shaking, make friends who take them seriously, and build something
-              before they feel ready.
+              Practise public speaking, meet your circle and work on real projects with InteractUp. A
+              student-led ecosystem for people who would rather start now than feel ready later.
             </p>
 
             <div className="rise mt-9 flex flex-wrap items-center gap-3" style={{ ["--d" as string]: "340ms" }}>
@@ -89,11 +89,13 @@ export default function HomePage() {
                 Find your circle
                 <ArrowUpRight size={15} className="btn-arrow" />
               </Link>
-              <Link href="/initiatives" className="btn">
-                {initiatives.length} open programmes
+              <Link href="/opportunities" className="btn">
+                Explore opportunities
                 <ArrowRight size={15} className="btn-arrow" />
               </Link>
             </div>
+
+            <GoalPicker className="rise mt-8" />
 
             <dl className="mt-11 grid max-w-[36rem] grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 sm:grid-cols-4">
               {[

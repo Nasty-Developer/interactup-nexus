@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter, Montserrat } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/header";
+import { Preloader } from "@/components/preloader";
 import { Footer } from "@/components/footer";
 import { MotionProvider } from "@/components/motion";
 import { PageTransition } from "@/components/page-transition";
@@ -58,6 +59,18 @@ export const metadata: Metadata = {
     images: ["/images/og.png"],
   },
   robots: { index: true, follow: true },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/icon-180.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
@@ -68,7 +81,7 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-const themeScript = `try{var t=localStorage.getItem('iu-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}`;
+const themeScript = `try{var t=localStorage.getItem('iu-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';try{if(sessionStorage.getItem('iu-intro-v1')==='1')document.documentElement.classList.add('iu-intro-seen');}catch(e){}}catch(e){document.documentElement.dataset.theme='light';}`;
 
 const orgSchema = {
   "@context": "https://schema.org",
@@ -96,6 +109,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <PageTransition />
         <MotionProvider />
+        <Preloader />
         <Header />
         <main id="main" className="pt-[72px]">
           {children}

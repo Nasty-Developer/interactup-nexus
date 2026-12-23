@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { footerColumns, site } from "@/content/site";
+import { BrandMark } from "@/components/brand-mark";
 
 export function Footer() {
   return (
@@ -24,7 +25,12 @@ export function Footer() {
 
       <div className="wrap grid gap-12 py-16 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div>
-          <p className="eyebrow mb-5">InteractUp · {site.tagline}</p>
+          <div className="mb-5 flex items-center gap-3">
+            <span className="block h-9 w-9 text-ink">
+              <BrandMark />
+            </span>
+            <p className="eyebrow">InteractUp · {site.tagline}</p>
+          </div>
           <p className="h2 max-w-[18ch] text-ink">
             You don&apos;t have to be great to start.
           </p>

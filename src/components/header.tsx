@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { navigation, site } from "@/content/site";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { BrandMark } from "@/components/brand-mark";
 
 export function Header() {
   const pathname = usePathname();
@@ -68,19 +68,13 @@ export function Header() {
     >
       <div className="wrap flex h-[72px] items-center justify-between gap-6">
         <Link href="/" className="group flex items-center gap-3">
-          <span className="block h-9 w-9 shrink-0">
-            <Image
-              src="/images/logo.png"
-              alt=""
-              width={36}
-              height={36}
-              sizes="36px"
-              className="h-9 w-9 object-contain"
-              priority
-            />
+          <span className="block h-9 w-9 shrink-0 transition-[transform,filter] duration-500 ease-out group-hover:scale-[1.06] group-hover:drop-shadow-[0_0_14px_rgba(91,33,182,0.3)] sm:h-11 sm:w-11">
+            <BrandMark className="text-ink" />
           </span>
           <span className="flex flex-col leading-none">
-            <span className="font-label text-[0.82rem] font-bold tracking-[0.2em] text-ink">INTERACTUP</span>
+            <span className="font-label text-[0.82rem] font-bold tracking-[0.18em] text-ink transition-[letter-spacing] duration-500 group-hover:tracking-[0.22em]">
+              INTERACTUP
+            </span>
             <span className="mt-1 font-label text-[0.53rem] font-medium tracking-[0.24em] text-muted uppercase">
               {site.tagline}
             </span>

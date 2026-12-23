@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { buildRoadmap, roadmapGoals, timeBudgets } from "@/content/roadmap";
 import { getInitiative } from "@/content/initiatives";
+import { readGoal } from "@/lib/goal";
 
 const STORAGE_KEY = "iu-roadmap-v1";
 
@@ -58,6 +59,15 @@ export function GrowthRoadmap() {
         setMinutes(stored.minutes);
         setDone(stored.done);
         setRestored(true);
+      } else {
+        // No saved plan yet: honour a carried goal (query string first, then the
+        // goal the visitor picked on the homepage or in the matcher).
+        const params = new URLSearchParams(window.location.search);
+        const fromQuery = params.get("goal");
+        const carried = readGoal();
+        const candidate =
+          fromQuery && roadmapGoals.some((g) => g.key === fromQuery) ? fromQuery : carried?.roadmap ?? null;
+        if (candidate && roadmapGoals.some((g) => g.key === candidate)) setGoalKey(candidate);
       }
     });
     return () => window.cancelAnimationFrame(id);

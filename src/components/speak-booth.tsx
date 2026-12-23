@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { saveGoal } from "@/lib/goal";
 import {
   ArrowUpRight,
   Info,
@@ -198,6 +200,11 @@ export function SpeakBooth() {
   const [manual, setManual] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+
+  // A finished round is a declared goal: carry it to the roadmap and the matcher.
+  useEffect(() => {
+    if (result) saveGoal("speak-confidently");
+  }, [result]);
 
   const recRef = useRef<SRInstance | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -614,6 +621,30 @@ export function SpeakBooth() {
                   </li>
                 ))}
               </ul>
+            </div>
+
+            <div className="mt-6 rounded-[12px] border border-line bg-paper p-4">
+              <p className="eyebrow mb-2">One observation, one next step</p>
+              <p className="text-[0.86rem] leading-relaxed text-soft">
+                {result.pace === "slow"
+                  ? `You spoke at ${result.wpm} wpm, below the 110-165 band that reads as composed, so the room waited between ideas.`
+                  : result.pace === "fast"
+                    ? `At ${result.wpm} wpm you ran past the 110-165 band, which usually means ideas arrive faster than they land.`
+                    : `Pace sat inside the composed band at ${result.wpm} wpm, so this round was about content rather than speed.`}
+              </p>
+              <p className="mt-2 text-[0.86rem] leading-relaxed text-soft">
+                {result.fillers > 3
+                  ? "Next step: re-run the same topic and aim for under three fillers, swapping each one for a half-second pause."
+                  : result.relevance < 40
+                    ? "Next step: open with the topic's own words in your first sentence, then add one example that proves it."
+                    : "Next step: keep the pace and add one concrete example in the middle third, then re-run to see if the number moves."}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Link href="/roadmap?goal=stage-fear" className="btn btn-sm btn-solid">Open your seven-day plan</Link>
+                <Link href="/initiatives/fluency-sessions" className="link-line self-center text-[0.8rem]">
+                  Fluency Sessions <ArrowUpRight size={13} />
+                </Link>
+              </div>
             </div>
 
             {speak && (
