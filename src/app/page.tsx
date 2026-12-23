@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Mic, Sparkles } from "lucide-react";
-import { Constellation } from "@/components/constellation";
+import { PrismHero } from "@/components/prism-hero";
 import { GoalPicker } from "@/components/goal-picker";
 import { Manifesto } from "@/components/manifesto";
 import { SectionHead } from "@/components/section-head";
@@ -113,11 +113,11 @@ export default function HomePage() {
           </div>
 
           <div className="relative">
-            <div className="relative mx-auto h-[340px] w-full max-w-[560px] sm:h-[420px] lg:h-[560px]">
-              <Constellation />
+            <div className="relative mx-auto aspect-[860/757] w-full max-w-[600px]">
+              <PrismHero />
             </div>
             <p className="mt-2 text-center text-[0.76rem] uppercase tracking-[0.2em] text-muted lg:text-right">
-              {initiatives.length} programmes · one network
+              {initiatives.length} programmes · one community
             </p>
           </div>
         </div>
