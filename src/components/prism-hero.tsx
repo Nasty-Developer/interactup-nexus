@@ -3,221 +3,201 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * The supplied 30-frame prism sequence, played as a seamless loop.
+ * The supplied prism sequence, played on one persistent canvas.
  *
- * - Both themes share one clock, so switching theme never restarts the motion.
- * - Frames stream in: the first six start the loop, the rest follow.
- * - The other theme is fetched when the browser is idle.
- * - A static poster sits underneath as the instant paint and the failure fallback.
+ * Rendering rules that keep it flicker-free:
+ * - every frame of a theme is fetched and decoded before playback starts
+ * - exactly one frame is composited per tick, never a cross-fade of two
+ *   (blending two alpha frames double-exposes the glow and reads as flicker)
+ * - the canvas is never cleared without a frame being drawn in the same tick
+ * - frame selection is time-based, so a slow device drops frames instead of
+ *   slowing the loop down
  */
 
 const FRAME_COUNT = 30;
-const LOOP_MS = 4200;
-const FIRST_BATCH = 6;
-const CONCURRENCY = 6;
+const FPS = 24;
+const FRAME_MS = 1000 / FPS;
+const ASPECT = 860 / 757;
 
 type Theme = "light" | "dark";
 
-const frameSrc = (theme: Theme, index: number) =>
-  `/animations/prism/${theme}/frame-${String(index + 1).padStart(3, "0")}.webp`;
-
-const posterSrc = (theme: Theme) => `/animations/prism/${theme}/prism-${theme}-poster.webp`;
+const src = (theme: Theme, i: number) =>
+  `/animations/prism/${theme}/frame-${String(i + 1).padStart(3, "0")}.webp`;
 
 export function PrismHero() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-  const images = useRef<Record<Theme, (HTMLImageElement | undefined)[]>>({
-    light: new Array(FRAME_COUNT),
-    dark: new Array(FRAME_COUNT),
-  });
-  const started = useRef<Record<Theme, boolean>>({ light: false, dark: false });
-  const drawTheme = useRef<Theme>("light");
-  const wantTheme = useRef<Theme>("light");
-  const clock = useRef(0);
-  const raf = useRef(0);
-  const reduce = useRef(false);
-  const pointer = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
-  const painted = useRef(false);
+  const framesRef = useRef<Record<Theme, HTMLImageElement[] | null>>({ light: null, dark: null });
+  const wantRef = useRef<Theme>("light");
+  const drawThemeRef = useRef<Theme>("light");
+  const clockRef = useRef(0);
+  const lastIndexRef = useRef(-1);
+  const rafRef = useRef(0);
+  const lastTsRef = useRef(0);
+  const paintedRef = useRef(false);
+  const reduceRef = useRef(false);
   const [poster, setPoster] = useState<Theme>("light");
   const [ready, setReady] = useState(false);
 
-  /* ---------------------------------------------------------------- loading */
-  const loadTheme = useCallback((theme: Theme) => {
-    const list = images.current[theme];
-    if (started.current[theme]) return Promise.resolve();
-    started.current[theme] = true;
-
-    let cursor = 0;
-    const worker = async () => {
-      while (cursor < FRAME_COUNT) {
-        const index = cursor++;
-        if (list[index]) continue;
-        await new Promise<void>((resolve) => {
-          const img = new Image();
-          img.decoding = "async";
-          img.onload = () => {
-            list[index] = img;
-            if (theme === wantTheme.current && !painted.current && index < FIRST_BATCH) setReady(true);
-            resolve();
-          };
-          img.onerror = () => resolve();
-          img.src = frameSrc(theme, index);
-        });
-      }
-    };
-    return Promise.all(Array.from({ length: CONCURRENCY }, worker)).then(() => undefined);
+  /* --------------------------------------------------------------- loading */
+  const loadTheme = useCallback(async (theme: Theme) => {
+    if (framesRef.current[theme]) return;
+    const images = Array.from({ length: FRAME_COUNT }, (_, i) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = src(theme, i);
+      return img;
+    });
+    const results = await Promise.allSettled(images.map((img) => img.decode()));
+    const decoded = results.filter((r) => r.status === "fulfilled").length;
+    if (decoded === FRAME_COUNT) framesRef.current[theme] = images;
+    else framesRef.current[theme] = images.filter((_, i) => results[i].status === "fulfilled");
   }, []);
 
-  /* ----------------------------------------------------------------- drawing */
-  const draw = useCallback(() => {
+  /* -------------------------------------------------------------- painting */
+  const paint = useCallback((index: number) => {
     const canvas = canvasRef.current;
-    const wrap = wrapRef.current;
-    if (!canvas || !wrap) return;
+    const frames = framesRef.current[drawThemeRef.current];
+    if (!canvas || !frames || frames.length === 0) return false;
+    const img = frames[Math.min(index, frames.length - 1)];
+    if (!img || !img.complete || img.naturalWidth === 0) return false;
+
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) return false;
 
-    const w = canvas.width;
-    const h = canvas.height;
-    if (!w || !h) return;
-
-    const theme = drawTheme.current;
-    const list = images.current[theme];
-    const index = (clock.current / LOOP_MS) % 1;
-    const scaled = index * FRAME_COUNT;
-    const base = Math.floor(scaled) % FRAME_COUNT;
-    const blend = scaled - Math.floor(scaled);
-    const a = list[base];
-    const b = list[(base + 1) % FRAME_COUNT];
-
-    ctx.clearRect(0, 0, w, h);
-    if (a) {
-      ctx.globalAlpha = 1;
-      ctx.drawImage(a, 0, 0, w, h);
-      if (b && blend > 0.001) {
-        ctx.globalAlpha = blend;
-        ctx.drawImage(b, 0, 0, w, h);
-        ctx.globalAlpha = 1;
-      }
-      if (!painted.current) {
-        painted.current = true;
-        setReady(true);
-      }
-    }
-
-    // Gentle parallax, never more than a few pixels.
-    const p = pointer.current;
-    p.x += (p.tx - p.x) * 0.06;
-    p.y += (p.ty - p.y) * 0.06;
-    wrap.style.transform = `translate3d(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px, 0) scale(${(1 + Math.abs(p.x) / 900).toFixed(4)})`;
-
+    // Clear and draw inside one synchronous tick: the canvas is never blank
+    // between paints because nothing else is rendered in between.
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    lastIndexRef.current = index;
+    paintedRef.current = true;
+    return true;
   }, []);
 
-  /* ------------------------------------------------------------------ sizing */
+  /* ---------------------------------------------------------------- sizing */
   const resize = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const box = canvas.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2, 860 / box.width);
-    canvas.width = Math.round(box.width * Math.max(dpr, 1));
-    canvas.height = Math.round(box.height * Math.max(dpr, 1));
-    if (reduce.current) draw();
-  }, [draw]);
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.width / ASPECT * dpr);
+    if (canvas.width === w && canvas.height === h) return;
+    canvas.width = w;
+    canvas.height = h;
+    // Repaint immediately after a resize so no blank frame is ever shown.
+    paint(Math.max(lastIndexRef.current, 0));
+  }, [paint]);
 
-  /* ------------------------------------------------------------------ effects */
+  /* ------------------------------------------------------------- main loop */
   useEffect(() => {
-    reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-    const tick = () => {
-      clock.current += 16.7;
-      draw();
-      raf.current = requestAnimationFrame(tick);
-    };
-    const start = () => {
-      clock.current = 0;
-      cancelAnimationFrame(raf.current);
-      raf.current = requestAnimationFrame(tick);
-    };
+    reduceRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const theme: Theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    wantRef.current = theme;
+    drawThemeRef.current = theme;
 
     resize();
-    const theme: Theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-    wantTheme.current = theme;
-    drawTheme.current = theme;
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
 
-    // Frames start downloading immediately, while the intro overlay is still up.
+    let cancelled = false;
+
+    const tick = (ts: number) => {
+      if (cancelled) return;
+      const last = lastTsRef.current || ts;
+      const dt = Math.min(ts - last, 250); // ignore long gaps (tab hidden)
+      lastTsRef.current = ts;
+      clockRef.current += dt;
+
+      const index = Math.floor(clockRef.current / FRAME_MS) % FRAME_COUNT;
+      if (index !== lastIndexRef.current) paint(index);
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (cancelled || reduceRef.current) return;
+      cancelAnimationFrame(rafRef.current);
+      lastTsRef.current = 0;
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    const boot = window.requestAnimationFrame(() => setPoster(theme));
+
+    // Playback only begins once every frame of the active theme is decoded.
     loadTheme(theme).then(() => {
-      // Reduced motion: paint the first frame once, then hold it.
-      if (reduce.current && !painted.current) draw();
+      if (cancelled) return;
+      if (reduceRef.current) {
+        paint(0);
+        setReady(true);
+        return;
+      }
+      paint(Math.max(lastIndexRef.current, 0));
+      setReady(true);
+      start();
     });
 
-    const ro = new ResizeObserver(() => resize());
-    if (canvasRef.current) ro.observe(canvasRef.current);
+    // The other theme is fetched quietly once the first is on screen.
+    const idle = window.setTimeout(() => {
+      void loadTheme(theme === "light" ? "dark" : "light");
+    }, 2500);
 
-    const boot = window.requestAnimationFrame(() => {
-      setPoster(theme);
-      if (!reduce.current) start();
-      else draw();
-    });
-
-    const onMove = (event: PointerEvent) => {
-      if (reduce.current || event.pointerType === "touch") return;
-      const w = window.innerWidth || 1;
-      const h = window.innerHeight || 1;
-      pointer.current.tx = ((event.clientX - w / 2) / w) * 14;
-      pointer.current.ty = ((event.clientY - h / 2) / h) * 10;
-    };
-    const onScroll = () => {
-      if (reduce.current) return;
-      pointer.current.ty = Math.max(-18, Math.min(18, -window.scrollY * 0.04));
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    const mo = new MutationObserver(() => {
+    /* theme switching: swap only when the target theme is fully decoded */
+    const observer = new MutationObserver(() => {
       const next: Theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-      if (next === wantTheme.current) return;
-      wantTheme.current = next;
-      setPoster(next);
-      loadTheme(next).then(() => {
-        // Swap only once the new sequence can draw, so the prism never blinks.
-        if (wantTheme.current === next) drawTheme.current = next;
-      });
+      if (next === wantRef.current) return;
+      wantRef.current = next;
+      const apply = () => {
+        if (cancelled || !framesRef.current[next]) return;
+        drawThemeRef.current = next;
+        setPoster(next);
+        paint(Math.floor(clockRef.current / FRAME_MS) % FRAME_COUNT);
+        start();
+      };
+      if (framesRef.current[next]) apply();
+      else loadTheme(next).then(apply);
     });
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-    const idle = window.setTimeout(() => loadTheme(theme === "light" ? "dark" : "light"), 2600);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        cancelAnimationFrame(rafRef.current);
+      } else if (!reduceRef.current) {
+        lastTsRef.current = 0;
+        rafRef.current = window.requestAnimationFrame(tick);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
-      cancelAnimationFrame(raf.current);
-      ro.disconnect();
-      mo.disconnect();
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("scroll", onScroll);
+      cancelled = true;
+      cancelAnimationFrame(rafRef.current);
       cancelAnimationFrame(boot);
-      clearTimeout(idle);
+      window.clearTimeout(idle);
+      ro.disconnect();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [draw, loadTheme, resize]);
+  }, [loadTheme, paint, resize]);
 
   return (
-    <div className="relative h-full w-full" aria-hidden="true">
+    <div className="relative h-full w-full">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={posterSrc(poster)}
+        src={`/animations/prism/${poster}/prism-${poster}-poster.webp`}
         alt=""
-        width={860}
-        height={757}
-        className="absolute inset-0 h-full w-full object-contain transition-opacity duration-700"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-500"
         style={{ opacity: ready ? 0 : 1 }}
-        fetchPriority="high"
-        decoding="async"
       />
-      <div ref={wrapRef} className="absolute inset-0 will-change-transform">
-        <canvas
-          ref={canvasRef}
-          className="h-full w-full transition-opacity duration-700"
-          style={{ opacity: ready ? 1 : 0 }}
-        />
-      </div>
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="InteractUp prism, a slowly turning crystal that represents accelerating potential"
+        className="relative h-full w-full object-contain transition-opacity duration-500"
+        style={{ opacity: ready ? 1 : 0 }}
+      />
     </div>
   );
 }
