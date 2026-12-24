@@ -53,15 +53,11 @@ export function GoalPicker({ className = "" }: { className?: string }) {
                 type="button"
                 onClick={() => pick(goal.key, goal.href)}
                 aria-pressed={isActive}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[0.8rem] transition-colors ${
-                  isActive
-                    ? "border-violet bg-violet-tint text-ink"
-                    : "border-line text-soft hover:border-ink hover:text-ink"
-                }`}
+                className="goal-chip"
               >
                 {isActive && <Check size={12} className="text-violet" aria-hidden="true" />}
                 {goal.label}
-                <ArrowUpRight size={12} className="text-muted" aria-hidden="true" />
+                <ArrowUpRight size={12} className="goal-chip-arrow text-muted" aria-hidden="true" />
               </button>
             </li>
           );
