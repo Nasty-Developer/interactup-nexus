@@ -82,7 +82,7 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-const themeScript = `try{var t=localStorage.getItem('iu-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';try{if(sessionStorage.getItem('iu-intro-v1')==='1')document.documentElement.classList.add('iu-intro-seen');}catch(e){}}catch(e){document.documentElement.dataset.theme='light';}`;
+const themeScript = `try{var t=localStorage.getItem('iu-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}`;
 
 const orgSchema = {
   "@context": "https://schema.org",

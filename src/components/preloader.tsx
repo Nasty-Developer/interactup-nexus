@@ -2,19 +2,28 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 
-const SESSION_KEY = "iu-intro-v2";
+/**
+ * Played-state lives in memory, not storage: every full load or refresh is a new
+ * document, so the intro plays again, while client-side navigation keeps the same
+ * module instance and therefore never replays it.
+ */
+let playedThisDocument = false;
 
 /**
  * Five-phase brand intro: particles arrive, connect into a constellation, resolve
  * into the InteractUp symbol, reveal the wordmark, then dissolve.
- * Shows once per session, never blocks the page behind it, and can never stick.
+ * Plays on every full page load and refresh, never on client-side navigation,
+ * never blocks the page behind it, and can never stick.
  */
 export function Preloader() {
   const [phase, setPhase] = useState<"in" | "out" | "done">("in");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (document.documentElement.classList.contains("iu-intro-seen")) return;
+    if (playedThisDocument) {
+      const id = window.requestAnimationFrame(() => setPhase("done"));
+      return () => window.cancelAnimationFrame(id);
+    }
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timers: number[] = [];
@@ -29,12 +38,8 @@ export function Preloader() {
           setPhase("done");
           // Hard kill switch: even if this component never unmounts, the overlay
           // is removed from the layout by CSS.
+          playedThisDocument = true;
           document.documentElement.classList.add("iu-intro-seen");
-          try {
-            sessionStorage.setItem(SESSION_KEY, "1");
-          } catch {
-            /* private mode: the intro simply plays again next time */
-          }
         }, 700),
       );
     };
