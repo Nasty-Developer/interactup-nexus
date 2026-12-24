@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, MessageCircle, Send, Sparkles, Trash2, X } from "lucide-react";
+import { ArrowUpRight, MessageCircle, Send, Trash2, X } from "lucide-react";
+import { GuideIcon } from "@/components/guide-icon";
 import { answerFor, defaultFollowUps, type GuideAnswer } from "@/content/guide";
 import { site } from "@/content/site";
 
@@ -101,7 +102,7 @@ export function FloatingActions() {
           <div className="flex items-start justify-between gap-3 border-b border-line bg-raised px-4 py-3">
             <div>
               <p className="flex items-center gap-1.5 text-[0.86rem] font-semibold text-ink">
-                <Sparkles size={14} className="text-violet" aria-hidden="true" />
+                <GuideIcon size={14} className="text-violet" />
                 InteractUp Guide
               </p>
               <p className="mt-0.5 text-[0.72rem] leading-snug text-muted">
@@ -249,9 +250,9 @@ export function FloatingActions() {
           onClick={() => (open ? close() : setOpen(true))}
           aria-expanded={open}
           aria-controls="guide-panel"
-          className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-3 text-[0.82rem] font-semibold text-paper shadow-[0_14px_34px_-14px_rgba(17,19,32,0.7)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
+          className="guide-fab inline-flex items-center gap-2 rounded-full bg-ink px-4 py-3 text-[0.82rem] font-semibold text-paper shadow-[0_14px_34px_-14px_rgba(17,19,32,0.7)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet"
         >
-          {open ? <X size={15} aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
+          {open ? <X size={15} aria-hidden="true" /> : <GuideIcon size={15} />}
           <span>{open ? "Close" : "Ask the Guide"}</span>
         </button>
       </div>

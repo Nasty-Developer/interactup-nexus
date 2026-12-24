@@ -756,3 +756,34 @@ html.cursor-on canvas {
     color: var(--ink);
   }
 }
+
+/* ------------------------------------------------------------ guide mark */
+.guide-icon {
+  display: block;
+  flex: none;
+  overflow: visible;
+  transition: transform 260ms var(--ease);
+}
+.guide-icon-needle {
+  transform-origin: 12px 10px;
+  transition: transform 520ms var(--ease);
+}
+.guide-fab:hover .guide-icon {
+  transform: translateY(-1px);
+}
+.guide-fab:hover .guide-icon-needle {
+  transform: rotate(26deg);
+}
+.guide-fab:active .guide-icon {
+  transform: scale(0.94);
+  transition-duration: 90ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide-icon,
+  .guide-icon-needle {
+    transition: none;
+  }
+  .guide-fab:hover .guide-icon-needle {
+    transform: none;
+  }
+}
