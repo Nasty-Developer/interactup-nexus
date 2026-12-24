@@ -595,3 +595,22 @@ input[type="range"] { accent-color: var(--violet); }
 }
 
 html.iu-intro-seen .iu-intro { display: none !important; }
+
+/* ---------- route curtain ----------
+   Resting state is off-screen; the animation only ever sweeps up. */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: var(--ink);
+  pointer-events: none;
+  transform: translateY(-101%);
+  animation: curtain-lift 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes curtain-lift {
+  0%, 40% { transform: translateY(0); }
+  100% { transform: translateY(-101%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-curtain { display: none; }
+}

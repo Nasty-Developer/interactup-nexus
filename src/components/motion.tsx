@@ -46,7 +46,21 @@ export function MotionProvider() {
     );
     rest.forEach((n) => io.observe(n));
 
-    return () => io.disconnect();
+    // Safety net: if the observer never fires (throttled tab, blocked paint),
+    // anything that is on screen is shown anyway. Below-fold reveals still work.
+    const recheck = () => {
+      nodes.forEach((n) => {
+        if (!n.classList.contains("is-in") && inView(n)) n.classList.add("is-in");
+      });
+    };
+    window.addEventListener("load", recheck);
+    const safety = window.setTimeout(recheck, 1500);
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener("load", recheck);
+      window.clearTimeout(safety);
+    };
   }, [pathname]);
 
   useEffect(() => {

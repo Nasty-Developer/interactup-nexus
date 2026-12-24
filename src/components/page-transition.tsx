@@ -1,29 +1,32 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-/** A thin ink curtain that lifts on each route change. 500ms, reduced-motion aware. */
+/**
+ * A thin ink curtain that lifts on route changes only.
+ *
+ * It is driven entirely by a CSS animation whose resting state is off-screen, so
+ * it can never be left covering the page: if the animation is blocked, skipped,
+ * or the tab is backgrounded mid-way, the element stays translated out of view.
+ * It also never runs on the first paint, so a cold load cannot flash a dark
+ * full-screen plate before the page appears.
+ */
 export function PageTransition() {
   const pathname = usePathname();
-  const [lifted, setLifted] = useState(true);
+  const first = useRef(true);
+  const [pass, setPass] = useState(0);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Deferred so the curtain never sets state during the same commit as the route change.
-    const raf = window.requestAnimationFrame(() => setLifted(false));
-    const t = window.setTimeout(() => setLifted(true), 80);
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(t);
-    };
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const raf = window.requestAnimationFrame(() => setPass((n) => n + 1));
+    return () => window.cancelAnimationFrame(raf);
   }, [pathname]);
 
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[65] bg-ink transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
-      style={{ transform: lifted ? "translateY(-101%)" : "translateY(0)" }}
-    />
-  );
+  if (pass === 0) return null;
+
+  return <div key={pass} aria-hidden="true" className="page-curtain" />;
 }

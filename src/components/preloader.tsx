@@ -20,12 +20,16 @@ export function Preloader() {
     const timers: number[] = [];
     let cancelled = false;
 
+    const started = performance.now();
     const finish = () => {
       if (cancelled) return;
       setPhase("out");
       timers.push(
         window.setTimeout(() => {
           setPhase("done");
+          // Hard kill switch: even if this component never unmounts, the overlay
+          // is removed from the layout by CSS.
+          document.documentElement.classList.add("iu-intro-seen");
           try {
             sessionStorage.setItem(SESSION_KEY, "1");
           } catch {
@@ -41,12 +45,17 @@ export function Preloader() {
       timers.push(window.setTimeout(finish, reduce ? 80 : 300));
     };
 
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && performance.now() - started > 2200) finish();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     timers.push(window.setTimeout(arm, reduce ? 320 : 1400));
     // Hard ceiling: the overlay can never outlive 2.4s.
     timers.push(window.setTimeout(finish, 2400));
 
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
       timers.forEach((t) => window.clearTimeout(t));
     };
   }, []);
