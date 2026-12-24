@@ -112,7 +112,7 @@ export default function HomePage() {
             </dl>
           </div>
 
-          <div className="relative">
+          <div className="relative lg:-translate-y-24 xl:-translate-y-28">
             <div className="relative mx-auto aspect-[860/757] w-full max-w-[600px]">
               <PrismHero />
             </div>
