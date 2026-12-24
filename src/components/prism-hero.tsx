@@ -15,7 +15,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
  */
 
 const FRAME_COUNT = 30;
-const FPS = 24;
+// The supplied Muse render is 30 frames at 10 fps (3.0s loop). Playing the same
+// frames faster compresses the glow pulse and reads as flicker, so match the source.
+const FPS = 10;
 const FRAME_MS = 1000 / FPS;
 const ASPECT = 860 / 757;
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 
-const SESSION_KEY = "iu-intro-v1";
+const SESSION_KEY = "iu-intro-v2";
 
 /**
  * Five-phase brand intro: particles arrive, connect into a constellation, resolve
