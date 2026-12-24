@@ -184,7 +184,7 @@ export function PrismHero() {
   }, [loadTheme, paint, resize]);
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full" data-cursor="prism">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`/animations/prism/${poster}/prism-${poster}-poster.webp`}

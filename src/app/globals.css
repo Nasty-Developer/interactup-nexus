@@ -614,3 +614,74 @@ html.iu-intro-seen .iu-intro { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .page-curtain { display: none; }
 }
+
+/* ---------------------------------------------------------- custom pointer */
+.cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  contain: strict;
+}
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 240ms var(--ease);
+}
+.cursor-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--violet);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--violet) 22%, transparent);
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, var(--violet) 55%, transparent);
+  transition:
+    opacity 240ms var(--ease),
+    border-color 260ms var(--ease),
+    box-shadow 260ms var(--ease);
+}
+.cursor-ring[data-state="link"] {
+  border-color: color-mix(in srgb, var(--violet) 85%, transparent);
+}
+.cursor-ring[data-state="prism"] {
+  border-color: color-mix(in srgb, var(--violet) 70%, transparent);
+  box-shadow:
+    0 0 22px color-mix(in srgb, var(--violet) 26%, transparent),
+    inset 0 0 18px color-mix(in srgb, var(--violet) 14%, transparent);
+}
+html[data-theme="dark"] .cursor-dot {
+  background: #ddd6fe;
+  box-shadow: 0 0 10px rgba(221, 214, 254, 0.55);
+}
+html[data-theme="dark"] .cursor-ring {
+  border-color: rgba(221, 214, 254, 0.5);
+}
+html[data-theme="dark"] .cursor-ring[data-state="link"] {
+  border-color: rgba(221, 214, 254, 0.85);
+}
+html[data-theme="dark"] .cursor-ring[data-state="prism"] {
+  border-color: rgba(221, 214, 254, 0.7);
+  box-shadow:
+    0 0 26px rgba(167, 139, 250, 0.35),
+    inset 0 0 20px rgba(167, 139, 250, 0.18);
+}
+/* The native pointer is only hidden once the custom one is actually running. */
+html.cursor-on,
+html.cursor-on a,
+html.cursor-on button,
+html.cursor-on [role="button"],
+html.cursor-on canvas {
+  cursor: none;
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-layer { display: none; }
+}

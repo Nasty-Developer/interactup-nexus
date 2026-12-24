@@ -3,6 +3,7 @@ import { Instrument_Serif, Inter, Montserrat } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/header";
 import { Preloader } from "@/components/preloader";
+import { CustomCursor } from "@/components/custom-cursor";
 import { Footer } from "@/components/footer";
 import { MotionProvider } from "@/components/motion";
 import { PageTransition } from "@/components/page-transition";
@@ -110,6 +111,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PageTransition />
         <MotionProvider />
         <Preloader />
+        <CustomCursor />
         <Header />
         <main id="main" className="pt-[72px]">
           {children}
